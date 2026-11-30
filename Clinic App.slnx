@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BL/BL.csproj" />
+  <Project Path="DAL/DAL.csproj" />
+  <Project Path="DataStructuresFromScratch/DataStructures/DataStructures.csproj" />
+  <Project Path="UI/UI.csproj" />
+</Solution>
