@@ -1,5 +1,5 @@
 ﻿
-namespace DataStructures
+namespace DataStructures.LinkedList
 {
     public class LinkedList<T>
     {

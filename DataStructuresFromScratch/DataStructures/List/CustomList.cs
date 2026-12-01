@@ -3,7 +3,7 @@ using System.Collections;
 using System.Runtime.Intrinsics.X86;
 using System.Text.RegularExpressions;
 
-namespace DataStructures
+namespace DataStructures.List
 {
     internal class CustomList<T> : IEnumerable<T>, ICollection<T>, IList<T>
     {
