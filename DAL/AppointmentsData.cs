@@ -210,6 +210,24 @@ WHERE AppointmentID = @AppointmentID;");
             return dtAppointments;
         }
 
+        public static bool IsDoctorSlotBooked(int doctorID, DateTime date, TimeSpan startTime)
+       {
+    var (connection, command) = clsDataAcessSettings.CreateCommand(@"
+      SELECT 1 FROM Appointments
+     WHERE DoctorID = @DoctorID
+     AND AppointmentDate = @Date
+    AND StartTime = @StartTime
+    AND Status IN (0, 1)");
+
+    command.Parameters.AddWithValue("@DoctorID", doctorID);
+    command.Parameters.AddWithValue("@Date", date.Date);
+    command.Parameters.AddWithValue("@StartTime", startTime);
+
+    try { connection.Open(); return command.ExecuteScalar() != null; }
+    catch (Exception ex) { Logger.LogError($"Error checking doctor slot ({doctorID}).", ex); throw; }
+    finally { connection.Close(); }
+  }
+
         #endregion
     }
 }

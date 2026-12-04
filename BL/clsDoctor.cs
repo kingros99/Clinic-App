@@ -1,7 +1,7 @@
 ﻿using DAL;
 using System.Data;
 using System.Text.RegularExpressions;
-
+using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
 
 namespace BL
 {
@@ -24,6 +24,10 @@ namespace BL
         public string PhoneNumber { get; set; }
         public string SocialID { get; set; }
         public enDoctorSpecialty Specialty { get; set; }
+        public TimeSpan startTime {get; set;}
+        public TimeSpan endTime {get; set;}
+        public  int sessionTime {get; set;}
+      
         public enMode mode { get; set; }
 
         #endregion
@@ -31,7 +35,7 @@ namespace BL
 
         #region Constructors
 
-        public clsDoctor(string name, string email, string phoneNumber, string socialID, enDoctorSpecialty specialty)
+        public clsDoctor(string name, string email, string phoneNumber, string socialID, enDoctorSpecialty specialty, TimeSpan startTime, TimeSpan endTime, int sessionTime)
         {
             this.DoctorID = -1;
             this.Name = name;
@@ -39,10 +43,13 @@ namespace BL
             this.PhoneNumber = phoneNumber;
             this.SocialID = socialID;
             this.Specialty = specialty;
+            this.startTime = startTime;
+            this.endTime = endTime;
+            this.sessionTime = sessionTime;
             this.mode = enMode.New;
         }
 
-        private clsDoctor(int doctorID, string name, string email, string phoneNumber, string socialID, enDoctorSpecialty specialty)
+        internal clsDoctor(int doctorID, string name, string email, string phoneNumber, string socialID, enDoctorSpecialty specialty, TimeSpan startTime, TimeSpan endTime, int sessionTime)
         {
             this.DoctorID = doctorID;
             this.Name = name;
@@ -50,6 +57,9 @@ namespace BL
             this.PhoneNumber = phoneNumber;
             this.SocialID = socialID;
             this.Specialty = specialty;
+            this.startTime = startTime;
+            this.endTime = endTime;
+            this.sessionTime = sessionTime;
             this.mode = enMode.Update;
         }
 
@@ -76,6 +86,15 @@ namespace BL
 
             if (!Enum.IsDefined(typeof(enDoctorSpecialty), Specialty))
                 result.AddError("Invalid doctor specialty.");
+
+            if (endTime <= startTime )
+            result.AddError("End Time must be after Start Time.");
+             
+            if (sessionTime <= 0)
+                result.AddError("Session Time must be a positive value.");
+
+            if (sessionTime > (endTime - startTime).TotalMinutes)
+                result.AddError("Session Time must be less than the total available time.");  
 
             return result;
         }
@@ -106,7 +125,7 @@ namespace BL
             result = ValidateBusiness();
             if (!result.IsValid) return result;
 
-            DoctorID = DoctorsData.AddNewDoctor(Name, Email, PhoneNumber, SocialID, (byte)Specialty);
+            DoctorID = DoctorsData.AddNewDoctor(Name, Email, PhoneNumber, SocialID, (byte)Specialty, startTime, endTime, sessionTime);
 
             if (DoctorID == -1)
             {
@@ -134,7 +153,7 @@ namespace BL
             result = ValidateBusiness();
             if (!result.IsValid) return result;
 
-            bool updated = DoctorsData.UpdateDoctor(DoctorID, Name, Email, PhoneNumber, SocialID, (byte)Specialty);
+            bool updated = DoctorsData.UpdateDoctor(DoctorID, Name, Email, PhoneNumber, SocialID, (byte)Specialty, startTime, endTime, sessionTime);
 
             if (!updated)
             {
@@ -177,9 +196,10 @@ namespace BL
             string socialID = "";
             byte specialty = 0;
 
+
             if (DoctorsData.GetDoctorInfoByID(id, ref name, ref email, ref phoneNumber, ref socialID, ref specialty))
             {
-                return new clsDoctor(id, name, email, phoneNumber, socialID, (enDoctorSpecialty)specialty);
+                return new clsDoctor(id, name, email, phoneNumber, socialID, (enDoctorSpecialty)specialty, TimeSpan.Zero, TimeSpan.Zero, 0);
             }
 
             return null;
@@ -195,11 +215,20 @@ namespace BL
 
             if (DoctorsData.GetDoctorInfoBySocialID(socialID, ref doctorID, ref name, ref email, ref phoneNumber, ref specialty))
             {
-                return new clsDoctor(doctorID, name, email, phoneNumber, socialID, (enDoctorSpecialty)specialty);
+                return new clsDoctor(doctorID, name, email, phoneNumber, socialID, (enDoctorSpecialty)specialty, TimeSpan.Zero, TimeSpan.Zero, 0);
             }
 
             return null;
         }
+        public static DataTable GetDoctorIDsByName(string name)
+        {
+        return DoctorsData.GetDoctorIDsByName(name);
+      }
+
+        public static DataTable GetDoctorIDsBySpecialty(enDoctorSpecialty specialty)
+           {
+          return DoctorsData.GetDoctorIDsBySpecialty((byte)specialty);
+           }
 
         public static bool DoesDoctorExistWithID(int id)
         {
@@ -213,6 +242,52 @@ namespace BL
 
         #endregion
 
+        #region slots 
+        public SlotList GenerateSlots (DateTime date)
+        {
+            var slotsList = new SlotList();
+            if (sessionTime <= 0 || endTime <= startTime)
+            {
+                return slotsList; // Return an empty list if session time is invalid
+            }
+            TimeSpan session = TimeSpan.FromMinutes(sessionTime);
+            for (TimeSpan t= startTime; t + session <= endTime; t += session)
+            {
+                if (date.Date+t< DateTime.Now)
+                {
+                    continue; // Skip past slots
+                }
+                slotsList.InsertAtEnd(new clsSlots { Date = date.Date, StartTime = t, EndTime = t + session });
+            }
+
+            return slotsList;
+        }
+
+        public static bool IsDoctorBusy(int doctorID, DateTime date, TimeSpan start)
+          {
+               return AppointmentsData.IsDoctorSlotBooked(doctorID, date, start);
+          }
+        
+        public SlotList GetAvailableSlots(DateTime date)
+        {
+            var availableSlots = new SlotList();
+            var allSlots = GenerateSlots(date);
+            for (int i = 0; i < allSlots.Length; i++)
+            {
+              
+                if (!IsDoctorBusy(DoctorID, date, allSlots[i].StartTime))
+                {
+                  
+            
+                    availableSlots.InsertAtEnd(allSlots[i]);
+                
+            }
+                   
+        }
+         return availableSlots;  
+        }
+        
+       #endregion
 
         #region Getters For View
 

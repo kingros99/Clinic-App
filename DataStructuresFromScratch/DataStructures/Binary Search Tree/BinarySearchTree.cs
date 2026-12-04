@@ -1,4 +1,5 @@
 ﻿using DataStructures.LinkedList;
+
 namespace DataStructures.Binary_Search_Tree
 {
     public class BinarySearchTree<T, Tkey>
@@ -87,11 +88,26 @@ namespace DataStructures.Binary_Search_Tree
                     queue.Enqueue(current.Right);
             }
         }
+        // inorder traversal
+        public DataStructures.LinkedList.LinkedList<T> InOrder()
+        {
+            var result = new DataStructures.LinkedList.LinkedList<T>();
+            InOrderRecursive(_root, result);
+            return result;
+        }
 
         #endregion
 
         #region Private Methods
+        private void InOrderRecursive(Node<T> node, DataStructures.LinkedList.LinkedList<T> result)
+        {
+            if (node == null)
+                return;
 
+            InOrderRecursive(node.Left, result);
+            result.InsertAtEnd(node.Value);
+            InOrderRecursive(node.Right, result);
+        }
 
         private Node<T> InsertRecursive(Node<T> node, T value)
         {
