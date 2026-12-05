@@ -25,7 +25,7 @@ namespace BL
         }
 
 
-  // helper method 
+  // helper methods 
   private bool SaveAppointment(clsAppointment appointment, clsValidationResult Result)
         {
             try 
