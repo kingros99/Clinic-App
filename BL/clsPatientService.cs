@@ -25,6 +25,25 @@ namespace BL
        #endregion
        # region methods
 
+        public void loadOnStartup()
+        {
+            DataTable dt = PatientsData.GetAllPatients();
+            foreach (DataRow row in dt.Rows)
+            {
+                int patientID = Convert.ToInt32(row["PatientID"]);
+                string name = row["Name"].ToString()??" " ;
+                string email = row["Email"].ToString()??" ";
+                string phoneNumber = row["PhoneNumber"].ToString()??" ";
+                string socialID = row["SocialID"].ToString()??" ";
+
+                clsPatient patient = new clsPatient(patientID, name, email, phoneNumber, socialID);
+                patient.mode = enMode.Update;
+                patients.Insert(patient);
+            }
+
+        }
+
+
        public clsValidationResult Register (string name, string email, string phoneNumber, string socialID, out int patientID)
         {
             patientID = -1;
@@ -54,23 +73,7 @@ namespace BL
             else
                 return null;
         }
-       public void loadOnStartup()
-        {
-            DataTable dt = PatientsData.GetAllPatients();
-            foreach (DataRow row in dt.Rows)
-            {
-                int patientID = Convert.ToInt32(row["PatientID"]);
-                string name = row["Name"].ToString() ;
-                string email = row["Email"].ToString();
-                string phoneNumber = row["PhoneNumber"].ToString();
-                string socialID = row["SocialID"].ToString();
-
-                clsPatient patient = new clsPatient(patientID, name, email, phoneNumber, socialID);
-                patient.mode = enMode.Update;
-                patients.Insert(patient);
-            }
-
-        }
+     
 
         public clsValidationResult Update (int id, string name, string email, string phoneNumber, string socialID)   // instead of take the patient object we take the id and the new values to update it  for data integrity 
         {
@@ -169,6 +172,26 @@ namespace BL
     }
 
     return found;
+}
+
+// search using social id 
+public clsPatient? GetBySocialID(string socialID)
+{
+    if (string.IsNullOrWhiteSpace(socialID))
+        return null;
+
+    try
+    {
+        clsPatient? found = clsPatient.GetPatientBySocialID(socialID.Trim());
+        if (found == null)
+            return null;
+
+        return GetByIDFromBST(found.PatientID);
+    }
+    catch (Exception)
+    {
+        return null;   // database error
+    }
 }
 // for ui to get all patients in the tree
 public PatientList GetAll()

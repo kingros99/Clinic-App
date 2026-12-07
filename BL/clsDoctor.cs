@@ -2,7 +2,7 @@
 using System.Data;
 using System.Text.RegularExpressions;
 using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
-
+using WaitingQueue = DataStructures.Queues.LinkedQueue<BL.clsWaitingList>;
 namespace BL
 {
 
@@ -27,6 +27,7 @@ namespace BL
         public TimeSpan startTime {get; set;}
         public TimeSpan endTime {get; set;}
         public  int sessionTime {get; set;}
+        internal WaitingQueue WaitingList { get; } = new WaitingQueue();  // ui will not use it  
       
         public enMode mode { get; set; }
 

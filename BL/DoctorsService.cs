@@ -37,13 +37,13 @@ namespace BL
             foreach (DataRow row in dt.Rows)
             {
                 int doctorID = Convert.ToInt32(row["DoctorID"]);
-                string name = row["Name"].ToString();
-                string email = row["Email"].ToString();
-                string phoneNumber = row["PhoneNumber"].ToString();
-                string socialID = row["SocialID"].ToString();
+                string name = row["Name"].ToString()??" ";
+                string email = row["Email"].ToString()??" ";
+                string phoneNumber = row["PhoneNumber"].ToString()??" ";
+                string socialID = row["SocialID"].ToString()??" ";
                 enDoctorSpecialty specialty = (enDoctorSpecialty)Convert.ToInt32(row["Specialty"]);
-                TimeSpan startTime = TimeSpan.Parse(row["StartTime"].ToString());
-                TimeSpan endTime = TimeSpan.Parse(row["EndTime"].ToString());
+                TimeSpan startTime = TimeSpan.Parse(row["StartTime"].ToString()??" ");
+                TimeSpan endTime = TimeSpan.Parse(row["EndTime"].ToString()??" ");
                 int sessionTime = Convert.ToInt32(row["SessionTime"]);
 
                 clsDoctor doctor = new clsDoctor(doctorID, name, email, phoneNumber, socialID, specialty, startTime, endTime, sessionTime);

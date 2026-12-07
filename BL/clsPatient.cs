@@ -5,6 +5,7 @@ using System.Data;
 using System.Text.RegularExpressions;
 using AppointmentList = DataStructures.LinkedList.LinkedList<BL.clsAppointment>;
 
+
 namespace BL
 {
     public class clsPatient
@@ -24,8 +25,9 @@ namespace BL
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
         public string SocialID { get; set; }
-       // public LinkedList<clsAppointment> Appointments {get; set;}   
+        
         public AppointmentList Appointments { get; private set; } = new AppointmentList();
+        private bool _appointmentsLoaded = false ;
         public enMode mode { get; set; }
 
         #endregion
@@ -273,10 +275,46 @@ public bool ReplaceAppointment(clsAppointment updated)
     }
     return false;
 }
+//for lazy load 
         public AppointmentList GetAppointmentHistory()
           {
+
+            if (!_appointmentsLoaded)
+            {
+              LoadAppointments();
+
+
+            }
                 return Appointments;
           }
+
+          private void LoadAppointments()
+{
+    try
+    {
+        DataTable dt = AppointmentsData.GetAppointmentsByPatientID(PatientID);
+        var list = new AppointmentList();
+
+        foreach (DataRow row in dt.Rows)
+        {
+            list.InsertAtEnd(new clsAppointment(
+                Convert.ToInt32(row["AppointmentID"]),
+                PatientID,
+                Convert.ToInt32(row["DoctorID"]),
+                (DateTime)row["AppointmentDate"],
+                (TimeSpan)row["StartTime"],
+                (TimeSpan)row["EndTime"],
+                (enAppointmentStatus)Convert.ToInt32(row["Status"])));
+        }
+
+        Appointments = list;
+        _appointmentsLoaded = true;
+    }
+    catch (Exception)
+    {
+        // database error 
+    }
+}
        
        # endregion
         public clsValidationResult Save()

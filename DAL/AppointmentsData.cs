@@ -47,6 +47,32 @@ namespace DAL
 
             return isFound;
         }
+      // for lazy load 
+        public static DataTable GetAppointmentsByPatientID(int patientID)
+          {
+                 DataTable dtAppointments = new DataTable();
+                 var (connection, command) = clsDataAcessSettings.CreateCommand(
+                   "SELECT * FROM Appointments WHERE PatientID = @PatientID ORDER BY AppointmentDate, StartTime");
+                   command.Parameters.AddWithValue("@PatientID", patientID);
+
+                  try
+                  {
+                  connection.Open();
+                 var data = command.ExecuteReader();
+                 if (data.HasRows) { dtAppointments.Load(data); }
+              }
+                   catch (Exception ex)
+                {
+                     Logger.LogError($"Error retrieving appointments of patient ({patientID}).", ex);
+                    throw;
+                  }
+                  finally
+                   {
+                        connection.Close();
+                      }
+
+                     return dtAppointments;
+            }
 
         #endregion
 
