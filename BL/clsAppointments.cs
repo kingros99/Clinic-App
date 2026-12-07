@@ -57,7 +57,7 @@ namespace BL
             this.mode = enMode.New;
         }
 
-        private clsAppointment(int appointmentID, int patientID, int doctorID, DateTime appointmentDate,
+          internal clsAppointment(int appointmentID, int patientID, int doctorID, DateTime appointmentDate,
             TimeSpan startTime, TimeSpan endTime, enAppointmentStatus status)
         {
             this.AppointmentID = appointmentID;

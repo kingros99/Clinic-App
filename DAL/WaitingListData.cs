@@ -11,7 +11,6 @@ namespace DAL
         #region Get WaitingList Info
 
         public static bool GetWaitingListInfoByID(int waitID, ref int patientID, ref int doctorID,
-            ref DateTime requestedDate, ref TimeSpan requestedStartTime, ref TimeSpan requestedEndTime,
             ref DateTime createdAt)
         {
             bool isFound = false;
@@ -30,9 +29,6 @@ namespace DAL
 
                     patientID = (int)reader["PatientID"];
                     doctorID = (int)reader["DoctorID"];
-                    requestedDate = (DateTime)reader["RequestedDate"];
-                    requestedStartTime = (TimeSpan)reader["RequestedStartTime"];
-                    requestedEndTime = (TimeSpan)reader["RequestedEndTime"];
                     createdAt = (DateTime)reader["CreatedAt"];
                 }
             }
@@ -53,20 +49,16 @@ namespace DAL
 
         #region Add
 
-        public static int AddNewWaitingList(int patientID, int doctorID, DateTime requestedDate,
-            TimeSpan requestedStartTime, TimeSpan requestedEndTime, DateTime createdAt)
+        public static int AddNewWaitingList(int patientID, int doctorID, DateTime createdAt)
         {
             var (connection, command) = clsDataAcessSettings.CreateCommand(@"
-INSERT INTO WaitingList (PatientID, DoctorID, RequestedDate, RequestedStartTime, RequestedEndTime, CreatedAt)
-VALUES (@PatientID, @DoctorID, @RequestedDate, @RequestedStartTime, @RequestedEndTime, @CreatedAt);
+INSERT INTO WaitingList (PatientID, DoctorID, CreatedAt)
+VALUES (@PatientID, @DoctorID, @CreatedAt);
 SELECT SCOPE_IDENTITY();");
 
             int newWaitID = -1;
             command.Parameters.AddWithValue("@PatientID", patientID);
             command.Parameters.AddWithValue("@DoctorID", doctorID);
-            command.Parameters.AddWithValue("@RequestedDate", requestedDate.Date);
-            command.Parameters.AddWithValue("@RequestedStartTime", requestedStartTime);
-            command.Parameters.AddWithValue("@RequestedEndTime", requestedEndTime);
             command.Parameters.AddWithValue("@CreatedAt", createdAt);
 
             try
@@ -91,26 +83,19 @@ SELECT SCOPE_IDENTITY();");
 
         #region Update
 
-        public static bool UpdateWaitingList(int waitID, int patientID, int doctorID, DateTime requestedDate,
-            TimeSpan requestedStartTime, TimeSpan requestedEndTime, DateTime createdAt)
+        public static bool UpdateWaitingList(int waitID, int patientID, int doctorID, DateTime createdAt)
         {
             bool isUpdated = false;
             var (connection, command) = clsDataAcessSettings.CreateCommand(@"
 UPDATE WaitingList SET
     PatientID = @PatientID,
     DoctorID = @DoctorID,
-    RequestedDate = @RequestedDate,
-    RequestedStartTime = @RequestedStartTime,
-    RequestedEndTime = @RequestedEndTime,
     CreatedAt = @CreatedAt
 WHERE WaitID = @WaitID;");
 
             command.Parameters.AddWithValue("@WaitID", waitID);
             command.Parameters.AddWithValue("@PatientID", patientID);
             command.Parameters.AddWithValue("@DoctorID", doctorID);
-            command.Parameters.AddWithValue("@RequestedDate", requestedDate.Date);
-            command.Parameters.AddWithValue("@RequestedStartTime", requestedStartTime);
-            command.Parameters.AddWithValue("@RequestedEndTime", requestedEndTime);
             command.Parameters.AddWithValue("@CreatedAt", createdAt);
 
             try
@@ -190,7 +175,8 @@ WHERE WaitID = @WaitID;");
         public static DataTable GetAllWaitingList()
         {
             DataTable dtWaitingList = new DataTable();
-            var (connection, command) = clsDataAcessSettings.CreateCommand("SELECT * FROM WaitingList");
+            // i added ORDER BY CreatedAt, WaitID to ensure the waiting list is retrieved in the order of creation and then by ID for consistency
+            var (connection, command) = clsDataAcessSettings.CreateCommand("SELECT * FROM WaitingList ORDER BY CreatedAt ,WaitID");
 
             try
             {

@@ -1,7 +1,10 @@
-﻿using DAL;
+﻿
+using DAL;
 using System;
 using System.Data;
 using System.Text.RegularExpressions;
+using AppointmentList = DataStructures.LinkedList.LinkedList<BL.clsAppointment>;
+
 
 namespace BL
 {
@@ -22,6 +25,9 @@ namespace BL
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
         public string SocialID { get; set; }
+        
+        public AppointmentList Appointments { get; private set; } = new AppointmentList();
+        private bool _appointmentsLoaded = false ;
         public enMode mode { get; set; }
 
         #endregion
@@ -36,16 +42,19 @@ namespace BL
             this.Email = email;
             this.PhoneNumber = phoneNumber;
             this.SocialID = socialID;
+            this.Appointments = new AppointmentList();
             this.mode = enMode.New;
         }
 
-        private clsPatient(int patientID, string name, string email, string phoneNumber, string socialID)
+        internal clsPatient(int patientID, string name, string email, string phoneNumber, string socialID)
         {
             this.PatientID = patientID;
             this.Name = name;
             this.Email = email;
             this.PhoneNumber = phoneNumber;
             this.SocialID = socialID;
+            this.Appointments = new AppointmentList();
+
             this.mode = enMode.Update;
         }
 
@@ -127,7 +136,7 @@ namespace BL
             result = ValidateBusiness();
             if (!result.IsValid) return result;
 
-            bool updated = PatientsData.UpdatePatient(PatientID, Name, Email, PhoneNumber, SocialID);
+            bool updated = PatientsData.UpdatePatient(PatientID, Name, Email, PhoneNumber, SocialID);   // update in database
 
             if (!updated)
             {
@@ -161,7 +170,9 @@ namespace BL
 
 
         #region Find & Exists
+       
 
+       
         public static clsPatient? GetPatientByID(int id)
         {
             string name = "";
@@ -191,6 +202,10 @@ namespace BL
 
             return null;
         }
+        public static DataTable GetPatientIDsByName(string name)
+         {
+          return PatientsData.GetPatientIDsByName(name);
+         }
 
         public static bool DoesPatientExistWithID(int id)
         {
@@ -219,7 +234,89 @@ namespace BL
 
         #endregion
 
+       # region  add & get apppointments 
 
+        public bool AddAppointment (clsAppointment appointemnt){
+            if (appointemnt == null || appointemnt.PatientID != this.PatientID|| this.PatientID <= 0)
+                return false;
+             for ( int i=0; i< Appointments.Length; i++){
+                if (Appointments[i].AppointmentID == appointemnt.AppointmentID)
+                    return false;
+            }
+
+            Appointments.InsertAtEnd(appointemnt);
+            return true;
+
+        }
+        public bool UpdateAppointmentStatus(int appointmentID, enAppointmentStatus status)
+{
+    for (int i = 0; i < Appointments.Length; i++)
+    {
+        if (Appointments[i].AppointmentID == appointmentID)
+        {
+            Appointments[i].Status = status;
+            return true;
+        }
+    }
+    return false;
+}
+
+// for rescheduling an appointment, we can update the appointment date and time not just the status, so we need to replace the whole appointment object in the list with the updated one
+public bool ReplaceAppointment(clsAppointment updated)
+{
+    for (int i = 0; i < Appointments.Length; i++)
+    {
+        if (Appointments[i].AppointmentID == updated.AppointmentID)
+        {
+            Appointments.RemoveAt(i);
+            Appointments.InsertAtEnd(updated);
+            return true;
+        }
+    }
+    return false;
+}
+//for lazy load 
+        public AppointmentList GetAppointmentHistory()
+          {
+
+            if (!_appointmentsLoaded)
+            {
+              LoadAppointments();
+
+
+            }
+                return Appointments;
+          }
+
+          private void LoadAppointments()
+{
+    try
+    {
+        DataTable dt = AppointmentsData.GetAppointmentsByPatientID(PatientID);
+        var list = new AppointmentList();
+
+        foreach (DataRow row in dt.Rows)
+        {
+            list.InsertAtEnd(new clsAppointment(
+                Convert.ToInt32(row["AppointmentID"]),
+                PatientID,
+                Convert.ToInt32(row["DoctorID"]),
+                (DateTime)row["AppointmentDate"],
+                (TimeSpan)row["StartTime"],
+                (TimeSpan)row["EndTime"],
+                (enAppointmentStatus)Convert.ToInt32(row["Status"])));
+        }
+
+        Appointments = list;
+        _appointmentsLoaded = true;
+    }
+    catch (Exception)
+    {
+        // database error 
+    }
+}
+       
+       # endregion
         public clsValidationResult Save()
         {
             switch (this.mode)

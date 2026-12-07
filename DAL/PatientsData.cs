@@ -80,6 +80,37 @@ namespace DAL
             return isFound;
         }
 
+        // i will add a method if we need to search by name instead of linear search in the tree we can use this method to get the ids of the patients with this name and then get them from the tree by id
+        public static DataTable GetPatientIDsByName(string name)
+{
+    DataTable dt = new DataTable();
+    var (connection, command) = clsDataAcessSettings.CreateCommand(
+        "SELECT PatientID FROM Patients WHERE Name LIKE @Name");
+    command.Parameters.AddWithValue("@Name", "%" + name + "%");
+
+    try
+    {
+        connection.Open();
+        var data = command.ExecuteReader();
+        if (data.HasRows)
+        {
+            dt.Load(data);
+        }
+    }
+    catch (Exception ex)
+    {
+        Logger.LogError($"Error searching patients by name ({name}).", ex);
+        throw;
+    }
+    finally
+    {
+        connection.Close();
+    }
+
+    return dt;
+}
+
+
         #endregion
 
         #region Add

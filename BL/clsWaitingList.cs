@@ -11,9 +11,6 @@ namespace BL
         public int WaitID { get; set; }
         public int PatientID { get; set; }
         public int DoctorID { get; set; }
-        public DateTime RequestedDate { get; set; }
-        public TimeSpan RequestedStartTime { get; set; }
-        public TimeSpan RequestedEndTime { get; set; }
         public DateTime CreatedAt { get; set; }
         public enMode mode { get; set; }
 
@@ -44,28 +41,20 @@ namespace BL
 
         #region Constructors
 
-        public clsWaitingList(int patientID, int doctorID, DateTime requestedDate,
-            TimeSpan requestedStartTime, TimeSpan requestedEndTime, DateTime createdAt)
+        public clsWaitingList(int patientID, int doctorID, DateTime createdAt)
         {
             this.WaitID = -1;
             this.PatientID = patientID;
             this.DoctorID = doctorID;
-            this.RequestedDate = requestedDate.Date;
-            this.RequestedStartTime = requestedStartTime;
-            this.RequestedEndTime = requestedEndTime;
             this.CreatedAt = createdAt;
             this.mode = enMode.New;
         }
 
-        private clsWaitingList(int waitID, int patientID, int doctorID, DateTime requestedDate,
-            TimeSpan requestedStartTime, TimeSpan requestedEndTime, DateTime createdAt)
+        internal clsWaitingList(int waitID, int patientID, int doctorID, DateTime createdAt)
         {
             this.WaitID = waitID;
             this.PatientID = patientID;
             this.DoctorID = doctorID;
-            this.RequestedDate = requestedDate.Date;
-            this.RequestedStartTime = requestedStartTime;
-            this.RequestedEndTime = requestedEndTime;
             this.CreatedAt = createdAt;
             this.mode = enMode.Update;
         }
@@ -84,12 +73,6 @@ namespace BL
 
             if (DoctorID <= 0)
                 result.AddError("Doctor is required.");
-
-            if (RequestedDate == DateTime.MinValue)
-                result.AddError("Requested Date is required.");
-
-            if (RequestedEndTime <= RequestedStartTime)
-                result.AddError("Requested End Time must be after Requested Start Time.");
 
             return result;
         }
@@ -126,8 +109,7 @@ namespace BL
             result = ValidateBusiness();
             if (!result.IsValid) return result;
 
-            WaitID = WaitingListData.AddNewWaitingList(
-                PatientID, DoctorID, RequestedDate, RequestedStartTime, RequestedEndTime, CreatedAt);
+            WaitID = WaitingListData.AddNewWaitingList(PatientID, DoctorID, CreatedAt);
 
             if (WaitID == -1)
             {
@@ -155,8 +137,7 @@ namespace BL
             result = ValidateBusiness();
             if (!result.IsValid) return result;
 
-            bool updated = WaitingListData.UpdateWaitingList(
-                WaitID, PatientID, DoctorID, RequestedDate, RequestedStartTime, RequestedEndTime, CreatedAt);
+            bool updated = WaitingListData.UpdateWaitingList(WaitID, PatientID, DoctorID, CreatedAt);
 
             if (!updated)
             {
@@ -187,16 +168,11 @@ namespace BL
         {
             int patientID = -1;
             int doctorID = -1;
-            DateTime requestedDate = DateTime.MinValue;
-            TimeSpan requestedStartTime = TimeSpan.Zero;
-            TimeSpan requestedEndTime = TimeSpan.Zero;
             DateTime createdAt = DateTime.MinValue;
 
-            if (WaitingListData.GetWaitingListInfoByID(
-                id, ref patientID, ref doctorID, ref requestedDate, ref requestedStartTime, ref requestedEndTime, ref createdAt))
+            if (WaitingListData.GetWaitingListInfoByID(id, ref patientID, ref doctorID, ref createdAt))
             {
-                return new clsWaitingList(
-                    id, patientID, doctorID, requestedDate, requestedStartTime, requestedEndTime, createdAt);
+                return new clsWaitingList(id, patientID, doctorID, createdAt);
             }
 
             return null;
