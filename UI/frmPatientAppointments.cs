@@ -13,6 +13,7 @@ namespace UI
             btnSearch.Click += btnSearch_Click;
             tsmCancelAppointment.Click += tsmCancelAppointment_Click;
             tsmReschedule.Click += tsmReschedule_Click;
+            tsmComplete.Click += tsmComplete_Click;
             dgvAppointments.CellMouseDown += dgvAppointments_CellMouseDown;
             btnClose.Click += btnClose_Click;
         }
@@ -94,6 +95,24 @@ namespace UI
 
             if (form.OldSlot != null)
                 OfferFreedSlot(form.OldSlot);
+            LoadGrid();
+        }
+
+        private void tsmComplete_Click(object? sender, EventArgs e)
+        {
+            clsAppointment? appointment = SelectedAppointment();
+            if (appointment == null) return;
+
+            if (MessageBox.Show("Mark this appointment as completed?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                return;
+
+            clsValidationResult result = Program.Booking.CompleteAppointment(appointment.AppointmentID);
+            if (!result.IsValid)
+            {
+                MessageBox.Show(string.Join("\n", result.Errors), "Error");
+                return;
+            }
+
             LoadGrid();
         }
 
