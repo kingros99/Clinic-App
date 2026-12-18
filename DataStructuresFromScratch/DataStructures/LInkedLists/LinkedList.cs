@@ -1,4 +1,6 @@
 ﻿
+using System.Security.AccessControl;
+
 namespace DataStructures.LinkedList
 {
     public class LinkedList<T>
@@ -211,7 +213,7 @@ namespace DataStructures.LinkedList
                     nameof(index), "Index is out of range.");
             }
 
- 
+
             var nodeToInsertAt = FindByIndex(index);
 
             newNode.next = nodeToInsertAt.next;
@@ -231,7 +233,7 @@ namespace DataStructures.LinkedList
             {
                 tail = newNode;
             }
-         
+
             else if (index == 0)
             {
                 head = newNode;
@@ -267,6 +269,107 @@ namespace DataStructures.LinkedList
 
             nodeToDelete.next = nodeToDelete.previous = null;
             _Length--;
+        }
+
+        public void MergeSort (Comparison<T>compare)
+        {
+
+            if (_Length <= 1) return;
+            head = MergeSortR(head, _Length, compare);
+
+            // tail changed after sort 
+            tail = head;
+            while (tail.next!= null)
+            {
+                tail= tail.next;
+            }
+
+
+        }
+
+        private static Node<T> MergeSortR(Node<T> start, int length, Comparison<T> compare)
+        {
+            // we will use length to splite the linked list instead of (FAST AND SLOW ) method bec we already know it 
+            // length here indicate to the number of nodes 
+            // base case if we have one node or 0  so stop divide
+            if (length <= 1) return start;
+            //  number of nodes in left side 
+            int LL = length / 2;
+            // numder of nodes in right side 
+            int RL = length - LL;
+            Node<T> med = start;
+            //  for loop to get the med of linked list 
+
+            for (int i = 1; i < LL; i++)
+            {
+                med = med.next;
+            }
+            //  right side does not have head after divide 
+            Node<T> righthead = med.next;
+
+            // divide 
+            med.next = null;
+            righthead.previous = null;
+
+
+            Node<T> left = MergeSortR(start, LL, compare);
+
+            Node<T> right = MergeSortR(righthead, RL, compare);
+
+            return Merge(left, right, compare);
+
+        }
+
+
+        private  static Node<T> Merge(Node<T> left, Node<T> right, Comparison<T> compare)
+        {
+            // Dummy node -->  it is a fake node we will use as a head of the linked list that will store the sorted elements
+            // instead of make a condition for first element 
+            // this node we do not care about the type of its stored data we just need the pointer 
+            // so we will make it default
+
+            Node<T> dummy = new Node<T>(default(T));
+            Node<T> temp = dummy;
+            // compare two lists while they have elements 
+            while (left != null && right != null)
+            {
+                // if left smaller than or equal right move to the temp
+            if (compare(left.Value, right.Value) <= 0)
+                {
+                    temp.next= left;
+                    left.previous = temp;
+                    left = left.next;  
+                }else
+                {
+
+                    temp.next = right;
+                    right.previous = temp;
+                    right= right.next;
+                }
+
+                temp = temp.next;
+            }
+            // check if there a remaining nodes in left or right
+            if (left != null)
+            {
+                temp.next = left;
+                left.previous= temp;
+            } else if (right != null)
+            {
+                temp.next= right;
+                right.previous= temp;
+            }
+
+            // return the first node from dummy poiter 
+            Node<T> newhead = dummy.next;
+
+           
+           
+                newhead.previous = null;
+            
+            return newhead;
+
+
         }
     }
 }

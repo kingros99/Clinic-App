@@ -9,6 +9,7 @@ namespace UI
         internal static DoctorsService Doctors = new DoctorsService();
         internal static BookingService Booking = new BookingService(Patients, Doctors);
         internal static WaitingListService WaitingList = new WaitingListService(Patients, Doctors, Booking);
+        internal static ReportService Reports = new ReportService();
 
         [STAThread]
         static void Main()

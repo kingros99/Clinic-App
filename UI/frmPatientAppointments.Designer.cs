@@ -44,6 +44,7 @@ namespace UI
             cmsAppointments = new ContextMenuStrip(components);
             tsmReschedule = new ToolStripMenuItem();
             tsmCancelAppointment = new ToolStripMenuItem();
+            tsmComplete = new ToolStripMenuItem();
             lblRecords = new Label();
             lblRecordsCount = new Label();
             btnClose = new Button();
@@ -164,9 +165,9 @@ namespace UI
             // cmsAppointments
             //
             cmsAppointments.ImageScalingSize = new Size(24, 24);
-            cmsAppointments.Items.AddRange(new ToolStripItem[] { tsmReschedule, tsmCancelAppointment });
+            cmsAppointments.Items.AddRange(new ToolStripItem[] { tsmReschedule, tsmCancelAppointment, tsmComplete });
             cmsAppointments.Name = "cmsAppointments";
-            cmsAppointments.Size = new Size(200, 64);
+            cmsAppointments.Size = new Size(200, 94);
             //
             // tsmReschedule
             //
@@ -181,6 +182,13 @@ namespace UI
             tsmCancelAppointment.Name = "tsmCancelAppointment";
             tsmCancelAppointment.Size = new Size(199, 30);
             tsmCancelAppointment.Text = "Cancel Appointment";
+            //
+            // tsmComplete
+            //
+            tsmComplete.Image = Properties.Resources.Save_32;
+            tsmComplete.Name = "tsmComplete";
+            tsmComplete.Size = new Size(199, 30);
+            tsmComplete.Text = "Mark as Completed";
             //
             // lblRecords
             //
@@ -260,6 +268,7 @@ namespace UI
         private ContextMenuStrip cmsAppointments;
         private ToolStripMenuItem tsmReschedule;
         private ToolStripMenuItem tsmCancelAppointment;
+        private ToolStripMenuItem tsmComplete;
         private Label lblRecords;
         private Label lblRecordsCount;
         private Button btnClose;

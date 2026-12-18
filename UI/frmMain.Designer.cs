@@ -32,6 +32,7 @@ namespace UI
             tsmAppointments = new ToolStripMenuItem();
             tsmBookAppointment = new ToolStripMenuItem();
             tsmPatientAppointments = new ToolStripMenuItem();
+            tsmReports = new ToolStripMenuItem();
             tsmPatients = new ToolStripMenuItem();
             tsmDoctors = new ToolStripMenuItem();
             pbLogo = new PictureBox();
@@ -54,12 +55,11 @@ namespace UI
             // 
             // tsmAppointments
             // 
-            tsmAppointments.DropDownItems.AddRange(new ToolStripItem[] { tsmBookAppointment, tsmPatientAppointments });
+            tsmAppointments.DropDownItems.AddRange(new ToolStripItem[] { tsmBookAppointment, tsmPatientAppointments, tsmReports });
             tsmAppointments.Image = Properties.Resources.Calendar_32;
             tsmAppointments.Name = "tsmAppointments";
             tsmAppointments.Size = new Size(171, 36);
             tsmAppointments.Text = "Appointments";
-           
             // 
             // tsmBookAppointment
             // 
@@ -76,6 +76,14 @@ namespace UI
             tsmPatientAppointments.Size = new Size(283, 38);
             tsmPatientAppointments.Text = "Patient Appointments";
             tsmPatientAppointments.Click += tsmPatientAppointments_Click;
+            // 
+            // tsmReports
+            // 
+            tsmReports.Image = Properties.Resources.Number_32;
+            tsmReports.Name = "tsmReports";
+            tsmReports.Size = new Size(283, 38);
+            tsmReports.Text = "Reports";
+            tsmReports.Click += tsmReports_Click;
             // 
             // tsmPatients
             // 
@@ -144,6 +152,7 @@ namespace UI
         private ToolStripMenuItem tsmAppointments;
         private ToolStripMenuItem tsmBookAppointment;
         private ToolStripMenuItem tsmPatientAppointments;
+        private ToolStripMenuItem tsmReports;
         private ToolStripMenuItem tsmPatients;
         private ToolStripMenuItem tsmDoctors;
         private PictureBox pbLogo;
