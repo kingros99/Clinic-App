@@ -24,4 +24,11 @@
         Orthopedics = 4,
         Neurology = 5
     }
+    public enum enReportFilter : byte
+    {
+        None = 0,
+        Date = 1,
+        Doctor = 2,
+        Status = 3
+    }
 }

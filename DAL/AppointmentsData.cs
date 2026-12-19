@@ -47,6 +47,8 @@ namespace DAL
 
             return isFound;
         }
+
+
       // for lazy load 
         public static DataTable GetAppointmentsByPatientID(int patientID)
           {
@@ -73,6 +75,90 @@ namespace DAL
 
                      return dtAppointments;
             }
+
+        #endregion 
+        
+        #region filters 
+public static DataTable GetAppointmentsBYDate (DateTime date)
+        {
+            DataTable dt= new DataTable();
+            var (connection, command) = clsDataAcessSettings.CreateCommand(
+        "SELECT * FROM Appointments WHERE AppointmentDate = @Date");
+            command.Parameters.AddWithValue("@Date", date.Date);
+
+            try
+            {
+                connection.Open();
+                var reader = command.ExecuteReader();
+                if (reader.HasRows) dt.Load(reader);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("Error retrieving appointments by date.", ex);
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
+
+            return dt;
+        }
+
+        public static DataTable GetAppointmentsByDoctorID(int doctorID)
+        {
+            DataTable dt = new DataTable();
+            var (connection, command) = clsDataAcessSettings.CreateCommand(
+                "SELECT * FROM Appointments WHERE DoctorID = @DoctorID");
+            command.Parameters.AddWithValue("@DoctorID", doctorID);
+
+            try
+            {
+                connection.Open();
+                var reader = command.ExecuteReader();
+                if (reader.HasRows) dt.Load(reader);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("Error retrieving appointments by doctor.", ex);
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
+
+            return dt;
+        }
+
+        public static DataTable GetAppointmentsByStatus(byte status)
+        {
+            DataTable dt = new DataTable();
+            var (connection, command) = clsDataAcessSettings.CreateCommand(
+                "SELECT * FROM Appointments WHERE Status = @Status");
+            command.Parameters.AddWithValue("@Status", status);
+
+            try
+            {
+                connection.Open();
+                var reader = command.ExecuteReader();
+                if (reader.HasRows) dt.Load(reader);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("Error retrieving appointments by status.", ex);
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
+
+            return dt;
+        }
+
+
+
 
         #endregion
 

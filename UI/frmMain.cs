@@ -17,7 +17,7 @@ namespace UI
             new frmManageDoctors().ShowDialog();
         }
 
-     
+
 
         private void tsmPatientAppointments_Click(object sender, EventArgs e)
         {
@@ -27,6 +27,11 @@ namespace UI
         private void tsmBookAppointment_Click(object sender, EventArgs e)
         {
             new frmBookAppointment().ShowDialog();
+        }
+
+        private void tsmReports_Click(object sender, EventArgs e)
+        {
+            new frmReports().ShowDialog();
         }
     }
 }
