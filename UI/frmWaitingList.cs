@@ -17,12 +17,12 @@ namespace UI
 
         private void frmWaitingList_Load(object? sender, EventArgs e)
         {
-            lblDoctorName.Text = Program.Doctors.GetDoctorByID(_doctorID)?.Name ?? "";
+            lblDoctorName.Text = Global.Doctors.GetDoctorByID(_doctorID)?.Name ?? "";
 
-            var entries = Program.WaitingList.GetWaitingListForDoctor(_doctorID);
+            var entries = Global.WaitingList.GetWaitingListForDoctor(_doctorID);
             for (int i = 0; i < entries.Length; i++)
             {
-                clsPatient? patient = Program.Patients.GetByIDFromBST(entries[i].PatientID);
+                clsPatient? patient = Global.Patients.GetByIDFromBST(entries[i].PatientID);
                 dgvWaitingList.Rows.Add(i + 1, patient?.Name, patient?.SocialID, entries[i].CreatedAt.ToString("HH:mm"));
             }
             lblRecordsCount.Text = entries.Length.ToString();

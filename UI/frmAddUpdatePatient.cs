@@ -20,7 +20,7 @@ namespace UI
                 return;   // mode new 
 
             // mode update 
-            clsPatient? patient = Program.Patients.GetByIDFromBST(_patientID);
+            clsPatient? patient = Global.Patients.GetByIDFromBST(_patientID);
             if (patient == null)
             {
                 MessageBox.Show("Patient not found");
@@ -42,7 +42,7 @@ namespace UI
 
             if (_patientID == -1)
             {
-                result = Program.Patients.Register(txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text, out int newID);
+                result = Global.Patients.Register(txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text, out int newID);
                 if (result.IsValid)
                 {
                     _patientID = newID;                 // from now on this form is in update mode
@@ -52,7 +52,7 @@ namespace UI
             }
             else
             {
-                result = Program.Patients.Update(_patientID, txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text);
+                result = Global.Patients.Update(_patientID, txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text);
             }
 
             if (result.IsValid)

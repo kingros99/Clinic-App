@@ -1,5 +1,6 @@
 using BL;
 using System.Data;
+
 using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
 
 namespace UI
@@ -31,7 +32,7 @@ namespace UI
             table.Columns.Add("ID", typeof(int));
             table.Columns.Add("Text");
 
-            var doctors = Program.Doctors.GetAllDoctors();
+            var doctors = Global.Doctors.GetAllDoctors();
             for (int i = 0; i < doctors.Length; i++)
                 table.Rows.Add(doctors[i].DoctorID, doctors[i].Name + " - " + doctors[i].Specialty);
 
@@ -55,7 +56,7 @@ namespace UI
             int doctorID = SelectedDoctorID();
             if (doctorID == -1) return;
 
-            _slots = Program.Doctors.GetAvailableSlotsForDoctor(doctorID, dtpDate.Value.Date);
+            _slots = Global.Doctors.GetAvailableSlotsForDoctor(doctorID, dtpDate.Value.Date);
             for (int i = 0; i < _slots.Length; i++)
                 lstSlots.Items.Add(_slots[i].StartTime.ToString(@"hh\:mm") + " - " + _slots[i].EndTime.ToString(@"hh\:mm"));
 
@@ -65,7 +66,7 @@ namespace UI
             lblNoSlots.Visible = true;
 
             // join the waiting list only if today still has slots but they are all booked
-            clsDoctor? doctor = Program.Doctors.GetDoctorByID(doctorID);
+            clsDoctor? doctor = Global.Doctors.GetDoctorByID(doctorID);
             btnJoinWaitingList.Visible = dtpDate.Value.Date == DateTime.Today
                                          && doctor != null
                                          && doctor.GenerateSlots(DateTime.Today).Length > 0;
@@ -73,7 +74,7 @@ namespace UI
 
         private void btnSearchPatient_Click(object? sender, EventArgs e)
         {
-            _patient = Program.Patients.GetBySocialID(txtSocialID.Text);
+            _patient = Global.Patients.GetBySocialID(txtSocialID.Text);
             lblPatientName.Text = _patient == null ? "Patient not found" : _patient.Name;
         }
 
@@ -96,7 +97,7 @@ namespace UI
             }
 
             clsSlots slot = _slots[lstSlots.SelectedIndex];
-            BookingResult result = Program.Booking.BookAppointment(_patient.PatientID, SelectedDoctorID(),
+            BookingResult result = Global.Booking.BookAppointment(_patient.PatientID, SelectedDoctorID(),
                 dtpDate.Value.Date, slot.StartTime, slot.EndTime);
 
             if (result.IsSuccess)
@@ -116,7 +117,7 @@ namespace UI
                 return;
             }
 
-            clsValidationResult result = Program.WaitingList.addToWaitingList(_patient.PatientID, SelectedDoctorID());
+            clsValidationResult result = Global.WaitingList.AddToWaitingList(_patient.PatientID, SelectedDoctorID());
             if (result.IsValid)
                 MessageBox.Show("Added to the waiting list");
             else

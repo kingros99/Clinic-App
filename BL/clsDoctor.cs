@@ -24,11 +24,11 @@ namespace BL
         public string PhoneNumber { get; set; }
         public string SocialID { get; set; }
         public enDoctorSpecialty Specialty { get; set; }
-        public TimeSpan startTime {get; set;}
-        public TimeSpan endTime {get; set;}
-        public  int sessionTime {get; set;}
+        public TimeSpan startTime { get; set; }
+        public TimeSpan endTime { get; set; }
+        public int sessionTime { get; set; }
         internal WaitingQueue WaitingList { get; } = new WaitingQueue();  // ui will not use it  
-      
+
         public enMode mode { get; set; }
 
         #endregion
@@ -88,14 +88,14 @@ namespace BL
             if (!Enum.IsDefined(typeof(enDoctorSpecialty), Specialty))
                 result.AddError("Invalid doctor specialty.");
 
-            if (endTime <= startTime )
-            result.AddError("End Time must be after Start Time.");
-             
+            if (endTime <= startTime)
+                result.AddError("End Time must be after Start Time.");
+
             if (sessionTime <= 0)
                 result.AddError("Session Time must be a positive value.");
 
             if (sessionTime > (endTime - startTime).TotalMinutes)
-                result.AddError("Session Time must be less than the total available time.");  
+                result.AddError("Session Time must be less than the total available time.");
 
             return result;
         }
@@ -221,15 +221,16 @@ namespace BL
 
             return null;
         }
+
         public static DataTable GetDoctorIDsByName(string name)
         {
-        return DoctorsData.GetDoctorIDsByName(name);
-      }
+            return DoctorsData.GetDoctorIDsByName(name);
+        }
 
         public static DataTable GetDoctorIDsBySpecialty(enDoctorSpecialty specialty)
-           {
-          return DoctorsData.GetDoctorIDsBySpecialty((byte)specialty);
-           }
+        {
+            return DoctorsData.GetDoctorIDsBySpecialty((byte)specialty);
+        }
 
         public static bool DoesDoctorExistWithID(int id)
         {
@@ -244,20 +245,16 @@ namespace BL
         #endregion
 
         #region slots 
-        public SlotList GenerateSlots (DateTime date)
+        public SlotList GenerateSlots(DateTime date)
         {
             var slotsList = new SlotList();
-            if (sessionTime <= 0 || endTime <= startTime)
-            {
-                return slotsList; // Return an empty list if session time is invalid
-            }
+            if (sessionTime <= 0 || endTime <= startTime) return slotsList; // Return an empty list if session time is invalid
+          
             TimeSpan session = TimeSpan.FromMinutes(sessionTime);
-            for (TimeSpan t= startTime; t + session <= endTime; t += session)
+            for (TimeSpan t = startTime; t + session <= endTime; t += session)
             {
-                if (date.Date+t< DateTime.Now)
-                {
-                    continue; // Skip past slots
-                }
+                if (date.Date + t < DateTime.Now) continue; // Skip past slots
+                
                 slotsList.InsertAtEnd(new clsSlots { Date = date.Date, StartTime = t, EndTime = t + session });
             }
 
@@ -265,30 +262,31 @@ namespace BL
         }
 
         public static bool IsDoctorBusy(int doctorID, DateTime date, TimeSpan start)
-          {
-               return AppointmentsData.IsDoctorSlotBooked(doctorID, date, start);
-          }
-        
+        {
+            return AppointmentsData.IsDoctorSlotBooked(doctorID, date, start);
+        }
+
         public SlotList GetAvailableSlots(DateTime date)
         {
             var availableSlots = new SlotList();
             var allSlots = GenerateSlots(date);
-            for (int i = 0; i < allSlots.Length; i++)
+
+
+            foreach (var slot in allSlots)
             {
-              
-                if (!IsDoctorBusy(DoctorID, date, allSlots[i].StartTime))
-                {
-                  
-            
-                    availableSlots.InsertAtEnd(allSlots[i]);
-                
+                if (IsDoctorBusy(DoctorID, date, slot.StartTime)) continue;
+
+                availableSlots.InsertAtEnd(slot);
+
+
+
             }
-                   
+
+
+            return availableSlots;
         }
-         return availableSlots;  
-        }
-        
-       #endregion
+
+        #endregion
 
         #region Getters For View
 

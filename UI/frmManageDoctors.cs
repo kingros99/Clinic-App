@@ -33,7 +33,7 @@ namespace UI
             string value = txtFilterValue.Text.Trim();
 
             if (cbFilterBy.Text == "None" || value == "")
-                return Program.Doctors.GetAllDoctors();
+                return Global.Doctors.GetAllDoctors();
 
             DoctorList result = new DoctorList();
 
@@ -41,26 +41,26 @@ namespace UI
             {
                 if (int.TryParse(value, out int id))
                 {
-                    clsDoctor? d = Program.Doctors.GetDoctorByID(id);
+                    clsDoctor? d = Global.Doctors.GetDoctorByID(id);
                     if (d != null)
                         result.InsertAtEnd(d);
                 }
             }
             else if (cbFilterBy.Text == "Name")
             {
-                result = Program.Doctors.SearchByName(value);
+                result = Global.Doctors.SearchByName(value);
             }
             else if (cbFilterBy.Text == "Specialty")
             {
                 if (Enum.TryParse(value, true, out enDoctorSpecialty specialty))
-                    result = Program.Doctors.GetBySpecialty(specialty);
+                    result = Global.Doctors.GetBySpecialty(specialty);
             }
             else if (cbFilterBy.Text == "Social ID")
             {
                 clsDoctor? found = clsDoctor.GetDoctorBySocialID(value);
                 if (found != null)
                 {
-                    clsDoctor? d = Program.Doctors.GetDoctorByID(found.DoctorID);
+                    clsDoctor? d = Global.Doctors.GetDoctorByID(found.DoctorID);
                     if (d != null)
                         result.InsertAtEnd(d);
                 }
@@ -137,7 +137,7 @@ namespace UI
             if (MessageBox.Show("Delete this doctor?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
 
-            clsValidationResult result = Program.Doctors.DeleteDoctor(id);
+            clsValidationResult result = Global.Doctors.DeleteDoctor(id);
             if (result.IsValid)
                 RefreshGrid();
             else

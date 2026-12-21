@@ -1,9 +1,10 @@
 ﻿
+using System.Collections;
 using System.Security.AccessControl;
 
 namespace DataStructures.LinkedList
 {
-    public class LinkedList<T>
+    public class LinkedList<T> : IEnumerable<T>
     {
         private Node<T> head;
         private Node<T> tail;
@@ -370,6 +371,21 @@ namespace DataStructures.LinkedList
             return newhead;
 
 
+        }
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            Node<T> current = head;
+            while (current != null)
+            {
+                yield return current.Value;
+                current = current.next;
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }

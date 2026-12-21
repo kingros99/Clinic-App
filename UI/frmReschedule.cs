@@ -32,7 +32,7 @@ namespace UI
             table.Columns.Add("ID", typeof(int));
             table.Columns.Add("Text");
 
-            var doctors = Program.Doctors.GetAllDoctors();
+            var doctors = Global.Doctors.GetAllDoctors();
             for (int i = 0; i < doctors.Length; i++)
                 table.Rows.Add(doctors[i].DoctorID, doctors[i].Name + " - " + doctors[i].Specialty);
 
@@ -54,7 +54,7 @@ namespace UI
             int doctorID = SelectedDoctorID();
             if (doctorID == -1) return;
 
-            _slots = Program.Doctors.GetAvailableSlotsForDoctor(doctorID, dtpDate.Value.Date);
+            _slots = Global.Doctors.GetAvailableSlotsForDoctor(doctorID, dtpDate.Value.Date);
             for (int i = 0; i < _slots.Length; i++)
                 lstSlots.Items.Add(_slots[i].StartTime.ToString(@"hh\:mm") + " - " + _slots[i].EndTime.ToString(@"hh\:mm"));
         }
@@ -73,7 +73,7 @@ namespace UI
             var oldSlot = new clsAppointment(_appointment.PatientID, _appointment.DoctorID, _appointment.AppointmentDate,
                 _appointment.StartTime, _appointment.EndTime, _appointment.Status);
 
-            clsValidationResult result = Program.Booking.RescheduleAppointment(_appointment.AppointmentID,
+            clsValidationResult result = Global.Booking.RescheduleAppointment(_appointment.AppointmentID,
                 SelectedDoctorID(), dtpDate.Value.Date, slot.StartTime, slot.EndTime);
 
             if (!result.IsValid)

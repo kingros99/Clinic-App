@@ -3,7 +3,7 @@
     public enum enMode
     {
         Update,
-        New
+        New 
     }
 
     public enum enAppointmentStatus : byte

@@ -24,7 +24,7 @@ namespace UI
             table.Columns.Add("ID", typeof(int));
             table.Columns.Add("Name");
 
-            var doctors = Program.Doctors.GetAllDoctors();
+            var doctors = Global.Doctors.GetAllDoctors();
             for (int i = 0; i < doctors.Length; i++)
                 table.Rows.Add(doctors[i].DoctorID, doctors[i].Name);
 
@@ -55,11 +55,11 @@ namespace UI
 
             if (filter == enReportFilter.Date)
             {
-                list = Program.Reports.GetAppointmentsByDate(dtpDate.Value);
+                list = Global.Reports.GetAppointmentsByDate(dtpDate.Value);
             }
             else if (filter == enReportFilter.Doctor)
             {
-                list = Program.Reports.GetAppointmentsByDoctor(Convert.ToInt32(cbDoctors.SelectedValue));
+                list = Global.Reports.GetAppointmentsByDoctor(Convert.ToInt32(cbDoctors.SelectedValue));
             }
             else if (filter == enReportFilter.Status)
             {
@@ -69,14 +69,14 @@ namespace UI
                 else if (cbStatus.Text == "Cancelled")
                     status = enAppointmentStatus.Cancelled;
 
-                list = Program.Reports.GetAppointmentsByStatus(status);
+                list = Global.Reports.GetAppointmentsByStatus(status);
             }
             else
             {
-                list = Program.Reports.GetAllAppointments();
+                list = Global.Reports.GetAllAppointments();
             }
 
-            Program.Reports.sort(list);
+            Global.Reports.sort(list);
 
             dgvReport.Rows.Clear();
             for (int i = 0; i < list.Length; i++)
@@ -85,12 +85,12 @@ namespace UI
                 dgvReport.Rows.Add(
                     a.AppointmentDate.ToShortDateString(),
                     a.StartTime.ToString(@"hh\:mm") + " - " + a.EndTime.ToString(@"hh\:mm"),
-                    Program.Patients.GetByIDFromBST(a.PatientID)?.Name ?? "",
-                    Program.Doctors.GetDoctorByID(a.DoctorID)?.Name ?? "",
+                    Global.Patients.GetByIDFromBST(a.PatientID)?.Name ?? "",
+                    Global.Doctors.GetDoctorByID(a.DoctorID)?.Name ?? "",
                     a.Status.ToString());
             }
 
-            Program.Reports.CountStatuses(list, out int completed, out int cancelled, out int upcoming);
+            Global.Reports.CountStatuses(list, out int completed, out int cancelled, out int upcoming);
             lblTotalCount.Text = list.Length.ToString();
             lblCompletedCount.Text = completed.ToString();
             lblCancelledCount.Text = cancelled.ToString();

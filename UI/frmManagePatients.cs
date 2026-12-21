@@ -32,7 +32,7 @@ namespace UI
             string value = txtFilterValue.Text.Trim();
 
             if (cbFilterBy.Text == "None" || value == "")
-                return Program.Patients.GetAll();
+                return Global.Patients.GetAll();
 
             PatientList result = new PatientList();
 
@@ -40,18 +40,18 @@ namespace UI
             {
                 if (int.TryParse(value, out int id))
                 {
-                    clsPatient? p = Program.Patients.GetByIDFromBST(id);
+                    clsPatient? p = Global.Patients.GetByIDFromBST(id);
                     if (p != null)
                         result.InsertAtEnd(p);
                 }
             }
             else if (cbFilterBy.Text == "Name")
             {
-                result = Program.Patients.SearchByName(value);
+                result = Global.Patients.SearchByName(value);
             }
             else if (cbFilterBy.Text == "Social ID")
             {
-                clsPatient? p = Program.Patients.GetBySocialID(value);
+                clsPatient? p = Global.Patients.GetBySocialID(value);
                 if (p != null)
                     result.InsertAtEnd(p);
             }
@@ -124,7 +124,7 @@ namespace UI
             if (MessageBox.Show("Delete this patient?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
 
-            clsValidationResult result = Program.Patients.DeleteFromTree(id);
+            clsValidationResult result = Global.Patients.DeleteFromTree(id);
             if (result.IsValid)
                 RefreshGrid();
             else

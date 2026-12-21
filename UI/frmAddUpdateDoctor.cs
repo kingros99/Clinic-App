@@ -26,7 +26,7 @@ namespace UI
                 return;
             }
 
-            clsDoctor? doctor = Program.Doctors.GetDoctorByID(_doctorID);
+            clsDoctor? doctor = Global.Doctors.GetDoctorByID(_doctorID);
             if (doctor == null)
             {
                 MessageBox.Show("Doctor not found");
@@ -57,10 +57,10 @@ namespace UI
             clsValidationResult result;
 
             if (_doctorID == -1)
-                result = Program.Doctors.RegisterDoctor(txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text,
+                result = Global.Doctors.RegisterDoctor(txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text,
                     specialty, dtpStartTime.Value.TimeOfDay, dtpEndTime.Value.TimeOfDay, (int)numSessionTime.Value);
             else
-                result = Program.Doctors.UpdateDoctor(_doctorID, txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text, specialty);
+                result = Global.Doctors.UpdateDoctor(_doctorID, txtName.Text, txtEmail.Text, txtPhone.Text, txtSocialID.Text, specialty);
 
             if (!result.IsValid)
             {

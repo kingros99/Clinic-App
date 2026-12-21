@@ -20,7 +20,7 @@ namespace UI
 
         private void btnSearch_Click(object? sender, EventArgs e)
         {
-            _patient = Program.Patients.GetBySocialID(txtSocialID.Text);
+            _patient = Global.Patients.GetBySocialID(txtSocialID.Text);
             lblPatientName.Text = _patient == null ? "Patient not found" : _patient.Name;
             LoadGrid();
         }
@@ -35,7 +35,7 @@ namespace UI
             for (int i = 0; i < appointments.Length; i++)
             {
                 clsAppointment a = appointments[i];
-                string doctorName = Program.Doctors.GetDoctorByID(a.DoctorID)?.Name ?? "";
+                string doctorName = Global.Doctors.GetDoctorByID(a.DoctorID)?.Name ?? "";
 
                 dgvAppointments.Rows.Add(a.AppointmentID,
                     a.AppointmentDate.ToShortDateString(),
@@ -74,7 +74,7 @@ namespace UI
             if (MessageBox.Show("Cancel this appointment?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
 
-            clsValidationResult result = Program.Booking.CancelAppointment(appointment.AppointmentID);
+            clsValidationResult result = Global.Booking.CancelAppointment(appointment.AppointmentID);
             if (!result.IsValid)
             {
                 MessageBox.Show(string.Join("\n", result.Errors), "Error");
@@ -106,7 +106,7 @@ namespace UI
             if (MessageBox.Show("Mark this appointment as completed?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
 
-            clsValidationResult result = Program.Booking.CompleteAppointment(appointment.AppointmentID);
+            clsValidationResult result = Global.Booking.CompleteAppointment(appointment.AppointmentID);
             if (!result.IsValid)
             {
                 MessageBox.Show(string.Join("\n", result.Errors), "Error");
@@ -121,9 +121,9 @@ namespace UI
         {
             string time = freedSlot.StartTime.ToString(@"hh\:mm");
 
-            clsValidationResult result = Program.WaitingList.offerfreedSlot(freedSlot, entry =>
+            clsValidationResult result = Global.WaitingList.OfferFreedSlot(freedSlot, entry =>
             {
-                string name = Program.Patients.GetByIDFromBST(entry.PatientID)?.Name ?? "A patient";
+                string name = Global.Patients.GetByIDFromBST(entry.PatientID)?.Name ?? "A patient";
                 string message = "A slot at " + time + " is now free.\n" + name + " is first in the waiting list.\nDoes the patient accept it?";
                 return MessageBox.Show(message, "Waiting List", MessageBoxButtons.YesNo) == DialogResult.Yes;
             });

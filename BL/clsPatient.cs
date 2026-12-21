@@ -1,6 +1,5 @@
 ﻿
 using DAL;
-using System;
 using System.Data;
 using System.Text.RegularExpressions;
 using AppointmentList = DataStructures.LinkedList.LinkedList<BL.clsAppointment>;
@@ -25,9 +24,9 @@ namespace BL
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
         public string SocialID { get; set; }
-        
+
         public AppointmentList Appointments { get; private set; } = new AppointmentList();
-        private bool _appointmentsLoaded = false ;
+        private bool _appointmentsLoaded = false;
         public enMode mode { get; set; }
 
         #endregion
@@ -170,9 +169,9 @@ namespace BL
 
 
         #region Find & Exists
-       
 
-       
+
+
         public static clsPatient? GetPatientByID(int id)
         {
             string name = "";
@@ -203,9 +202,9 @@ namespace BL
             return null;
         }
         public static DataTable GetPatientIDsByName(string name)
-         {
-          return PatientsData.GetPatientIDsByName(name);
-         }
+        {
+            return PatientsData.GetPatientIDsByName(name);
+        }
 
         public static bool DoesPatientExistWithID(int id)
         {
@@ -234,12 +233,14 @@ namespace BL
 
         #endregion
 
-       # region  add & get apppointments 
+        #region  add & get apppointments 
 
-        public bool AddAppointment (clsAppointment appointemnt){
-            if (appointemnt == null || appointemnt.PatientID != this.PatientID|| this.PatientID <= 0)
+        public bool AddAppointment(clsAppointment appointemnt)
+        {
+            if (appointemnt == null || appointemnt.PatientID != this.PatientID || this.PatientID <= 0)
                 return false;
-             for ( int i=0; i< Appointments.Length; i++){
+            for (int i = 0; i < Appointments.Length; i++)
+            {
                 if (Appointments[i].AppointmentID == appointemnt.AppointmentID)
                     return false;
             }
@@ -249,74 +250,74 @@ namespace BL
 
         }
         public bool UpdateAppointmentStatus(int appointmentID, enAppointmentStatus status)
-{
-    for (int i = 0; i < Appointments.Length; i++)
-    {
-        if (Appointments[i].AppointmentID == appointmentID)
         {
-            Appointments[i].Status = status;
-            return true;
+            for (int i = 0; i < Appointments.Length; i++)
+            {
+                if (Appointments[i].AppointmentID == appointmentID)
+                {
+                    Appointments[i].Status = status;
+                    return true;
+                }
+            }
+            return false;
         }
-    }
-    return false;
-}
 
-// for rescheduling an appointment, we can update the appointment date and time not just the status, so we need to replace the whole appointment object in the list with the updated one
-public bool ReplaceAppointment(clsAppointment updated)
-{
-    for (int i = 0; i < Appointments.Length; i++)
-    {
-        if (Appointments[i].AppointmentID == updated.AppointmentID)
+        // for rescheduling an appointment, we can update the appointment date and time not just the status, so we need to replace the whole appointment object in the list with the updated one
+        public bool ReplaceAppointment(clsAppointment updated)
         {
-            Appointments.RemoveAt(i);
-            Appointments.InsertAtEnd(updated);
-            return true;
+            for (int i = 0; i < Appointments.Length; i++)
+            {
+                if (Appointments[i].AppointmentID == updated.AppointmentID)
+                {
+                    Appointments.RemoveAt(i);
+                    Appointments.InsertAtEnd(updated);
+                    return true;
+                }
+            }
+            return false;
         }
-    }
-    return false;
-}
-//for lazy load 
+        //for lazy load 
         public AppointmentList GetAppointmentHistory()
-          {
+        {
 
             if (!_appointmentsLoaded)
             {
-              LoadAppointments();
+                LoadAppointments();
 
 
             }
-                return Appointments;
-          }
-
-          private void LoadAppointments()
-{
-    try
-    {
-        DataTable dt = AppointmentsData.GetAppointmentsByPatientID(PatientID);
-        var list = new AppointmentList();
-
-        foreach (DataRow row in dt.Rows)
-        {
-            list.InsertAtEnd(new clsAppointment(
-                Convert.ToInt32(row["AppointmentID"]),
-                PatientID,
-                Convert.ToInt32(row["DoctorID"]),
-                (DateTime)row["AppointmentDate"],
-                (TimeSpan)row["StartTime"],
-                (TimeSpan)row["EndTime"],
-                (enAppointmentStatus)Convert.ToInt32(row["Status"])));
+            return Appointments;
         }
 
-        Appointments = list;
-        _appointmentsLoaded = true;
-    }
-    catch (Exception)
-    {
-        // database error 
-    }
-}
-       
-       # endregion
+        private void LoadAppointments()
+        {
+            try
+            {
+                DataTable dt = AppointmentsData.GetAppointmentsByPatientID(PatientID);
+                var list = new AppointmentList();
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    list.InsertAtEnd(new clsAppointment(
+                        Convert.ToInt32(row["AppointmentID"]),
+                        PatientID,
+                        Convert.ToInt32(row["DoctorID"]),
+                        (DateTime)row["AppointmentDate"],
+                        (TimeSpan)row["StartTime"],
+                        (TimeSpan)row["EndTime"],
+                        (enAppointmentStatus)Convert.ToInt32(row["Status"])));
+                }
+
+                Appointments = list;
+                _appointmentsLoaded = true;
+            }
+            catch (Exception)
+            {
+                // database error 
+            }
+        }
+
+        #endregion
         public clsValidationResult Save()
         {
             switch (this.mode)
