@@ -1,6 +1,4 @@
-﻿using DAL;
-using Microsoft.Data.SqlClient;
-using System;
+﻿using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace DAL
@@ -83,45 +81,13 @@ namespace DAL
             return isFound;
         }
 
-        public static bool GetDoctorSchedule(int doctorID, ref TimeSpan startTime,
-    ref TimeSpan endTime, ref int sessionTime)
-{
-    bool isFound = false;
-    var (connection, command) = clsDataAcessSettings.CreateCommand(
-        "SELECT StartTime, EndTime, SessionTime FROM Doctors WHERE DoctorID = @DoctorID");
-    command.Parameters.AddWithValue("@DoctorID", doctorID);
 
-    try
-    {
-        connection.Open();
-        SqlDataReader reader = command.ExecuteReader();
-
-        if (reader.Read())
-        {
-            isFound = true;
-            startTime = (TimeSpan)reader["StartTime"];
-            endTime = (TimeSpan)reader["EndTime"];
-            sessionTime = Convert.ToInt32(reader["SessionTime"]);
-        }
-    }
-    catch (Exception ex)
-    {
-        Logger.LogError($"Error retrieving schedule for doctor ID ({doctorID}).", ex);
-        throw;
-    }
-    finally
-    {
-        connection.Close();
-    }
-
-    return isFound;
-}
 
         #endregion
 
         #region Add
 
-        public static int AddNewDoctor(string name, string email, string phoneNumber, string socialID, byte specialty,TimeSpan startTime, TimeSpan endTime,int sessionTime  )
+        public static int AddNewDoctor(string name, string email, string phoneNumber, string socialID, byte specialty, TimeSpan startTime, TimeSpan endTime, int sessionTime)
         {
             var (connection, command) = clsDataAcessSettings.CreateCommand(@"
 INSERT INTO Doctors (Name, Email, PhoneNumber, SocialID, Specialty,StartTime, EndTime, sessionTime )
@@ -161,7 +127,7 @@ SELECT SCOPE_IDENTITY();");
         #region Update
 
         public static bool UpdateDoctor(int doctorID, string name, string email, string phoneNumber,
-            string socialID, byte specialty,TimeSpan startTime, TimeSpan endTime, int sessionTime)
+            string socialID, byte specialty, TimeSpan startTime, TimeSpan endTime, int sessionTime)
         {
             bool isUpdated = false;
             var (connection, command) = clsDataAcessSettings.CreateCommand(@"
@@ -209,7 +175,7 @@ WHERE DoctorID = @DoctorID;");
         #region Delete
 
         public static bool DeleteDoctor(int doctorID)
-          {
+        {
             bool isDeleted = false;
             var (connection, command) = clsDataAcessSettings.CreateCommand(
                 "DELETE FROM Doctors WHERE DoctorID = @DoctorID");
@@ -231,7 +197,7 @@ WHERE DoctorID = @DoctorID;");
             }
 
             return isDeleted;
-         }
+        }
 
         #endregion
 
@@ -285,58 +251,58 @@ WHERE DoctorID = @DoctorID;");
         }
 
         public static DataTable GetDoctorIDsBySpecialty(byte specialty)
-    {
-    DataTable dt = new DataTable();
-    var (connection, command) = clsDataAcessSettings.CreateCommand(
-        "SELECT DoctorID FROM Doctors WHERE Specialty = @Specialty");
-    command.Parameters.AddWithValue("@Specialty", specialty);
+        {
+            DataTable dt = new DataTable();
+            var (connection, command) = clsDataAcessSettings.CreateCommand(
+                "SELECT DoctorID FROM Doctors WHERE Specialty = @Specialty");
+            command.Parameters.AddWithValue("@Specialty", specialty);
 
-    try
-    {
-        connection.Open();
-        var data = command.ExecuteReader();
-        if (data.HasRows) { dt.Load(data); }
-    }
-    catch (Exception ex)
-    {
-        Logger.LogError($"Error retrieving doctor IDs for specialty ({specialty}).", ex);
-        throw;
-    }
-    finally
-    {
-        connection.Close();
-    }
+            try
+            {
+                connection.Open();
+                var data = command.ExecuteReader();
+                if (data.HasRows) { dt.Load(data); }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"Error retrieving doctor IDs for specialty ({specialty}).", ex);
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
 
-    return dt;
-     }
+            return dt;
+        }
 
-     // same idea for get doctor by name to be used in search by name in the view
+        // same idea for get doctor by name to be used in search by name in the view
 
-     public static DataTable GetDoctorIDsByName(string name)
-{
-    DataTable dt = new DataTable();
-    var (connection, command) = clsDataAcessSettings.CreateCommand(
-        "SELECT DoctorID FROM Doctors WHERE Name LIKE @Name");
-    command.Parameters.AddWithValue("@Name", "%" + name + "%");
+        public static DataTable GetDoctorIDsByName(string name)
+        {
+            DataTable dt = new DataTable();
+            var (connection, command) = clsDataAcessSettings.CreateCommand(
+                "SELECT DoctorID FROM Doctors WHERE Name LIKE @Name");
+            command.Parameters.AddWithValue("@Name", "%" + name + "%");
 
-    try
-    {
-        connection.Open();
-        var data = command.ExecuteReader();
-        if (data.HasRows) { dt.Load(data); }
-    }
-    catch (Exception ex)
-    {
-        Logger.LogError($"Error searching doctors by name ({name}).", ex);
-        throw;
-    }
-    finally
-    {
-        connection.Close();
-    }
+            try
+            {
+                connection.Open();
+                var data = command.ExecuteReader();
+                if (data.HasRows) { dt.Load(data); }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"Error searching doctors by name ({name}).", ex);
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
 
-    return dt;
-}
+            return dt;
+        }
 
         #endregion
 
