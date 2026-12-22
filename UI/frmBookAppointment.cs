@@ -1,7 +1,7 @@
 using BL;
 using System.Data;
 
-using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
+using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlot>;
 
 namespace UI
 {
@@ -96,7 +96,7 @@ namespace UI
                 return;
             }
 
-            clsSlots slot = _slots[lstSlots.SelectedIndex];
+            clsSlot slot = _slots[lstSlots.SelectedIndex];
             BookingResult result = Global.Booking.BookAppointment(_patient.PatientID, SelectedDoctorID(),
                 dtpDate.Value.Date, slot.StartTime, slot.EndTime);
 

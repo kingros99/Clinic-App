@@ -36,7 +36,7 @@ namespace BL
 
         public clsPatient(string name, string email, string phoneNumber, string socialID)
         {
-            this.PatientID = -1;
+            this.PatientID = -1; 
             this.Name = name;
             this.Email = email;
             this.PhoneNumber = phoneNumber;
@@ -118,7 +118,7 @@ namespace BL
                 mode = enMode.Update;
             }
 
-            return result;
+            return result;  // !result.vallid  ---> go on and show me the errors
         }
 
         private clsValidationResult _UpdatePatient()
@@ -159,8 +159,7 @@ namespace BL
 
             bool deleted = PatientsData.DeletePatient(id);
 
-            if (!deleted)
-                result.AddError("Couldn't delete patient. Problem with database.");
+            if (!deleted) result.AddError("Couldn't delete patient. Problem with database.");
 
             return result;
         }
@@ -181,7 +180,7 @@ namespace BL
 
             if (PatientsData.GetPatientInfoByID(id, ref name, ref email, ref phoneNumber, ref socialID))
             {
-                return new clsPatient(id, name, email, phoneNumber, socialID);
+                return new clsPatient(id, name, email, phoneNumber, socialID); // update
             }
 
             return null;
@@ -219,6 +218,7 @@ namespace BL
         #endregion
 
 
+  
         #region Getters For View
 
         public static int GetAllPatientsCount()
@@ -233,16 +233,16 @@ namespace BL
 
         #endregion
 
+
         #region  add & get apppointments 
 
         public bool AddAppointment(clsAppointment appointemnt)
         {
-            if (appointemnt == null || appointemnt.PatientID != this.PatientID || this.PatientID <= 0)
-                return false;
+            if (appointemnt == null || appointemnt.PatientID != this.PatientID || this.PatientID <= 0) return false;
+
             for (int i = 0; i < Appointments.Length; i++)
             {
-                if (Appointments[i].AppointmentID == appointemnt.AppointmentID)
-                    return false;
+                if (Appointments[i].AppointmentID == appointemnt.AppointmentID) return false;
             }
 
             Appointments.InsertAtEnd(appointemnt);
@@ -256,6 +256,7 @@ namespace BL
                 if (Appointments[i].AppointmentID == appointmentID)
                 {
                     Appointments[i].Status = status;
+               
                     return true;
                 }
             }

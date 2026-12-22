@@ -2,7 +2,7 @@ using DAL;
 using DataStructures.Binary_Search_Tree;
 using System.Data;
 using DoctorList = DataStructures.LinkedList.LinkedList<BL.clsDoctor>;
-using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
+using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlot>;
 namespace BL
 
 {
@@ -10,9 +10,9 @@ namespace BL
     public class DoctorSlot
     {
         public clsDoctor Doctor { get; set; }
-        public clsSlots Slot { get; set; }
+        public clsSlot Slot { get; set; }
 
-        public DoctorSlot(clsDoctor doctor, clsSlots slot)
+        public DoctorSlot(clsDoctor doctor, clsSlot slot)
         {
             Doctor = doctor;
             Slot = slot;
@@ -58,11 +58,11 @@ namespace BL
         }
 
         #endregion
-   
-        
+
+
         #region register doctor
         public clsValidationResult RegisterDoctor(string name, string email, string phoneNumber, string socialID, enDoctorSpecialty specialty, TimeSpan startTime, TimeSpan endTime, int sessionTime)
-        {  
+        {
             clsDoctor doctor = new clsDoctor(name, email, phoneNumber, socialID, specialty, startTime, endTime, sessionTime);
             var result = doctor.Save();
             if (!result.IsValid) return result;
@@ -78,8 +78,8 @@ namespace BL
         }
 
         #endregion
- 
-        
+
+
         #region search by id, specialty, name
         public clsDoctor? GetDoctorByID(int id)
         {
@@ -169,12 +169,12 @@ namespace BL
         #endregion
 
         #region get all
-  
+
         public DoctorList GetAllDoctors()
         {
             return _doctorsTree.InOrder();
         }
-    
+
         #endregion
 
         #region delete
@@ -197,12 +197,12 @@ namespace BL
             return result;
         }
         #endregion
- 
+
         #region get available slots for a specific doctor
         public SlotList GetAvailableSlotsForDoctor(int doctorID, DateTime date)
         {
             clsDoctor? doctor = GetDoctorByID(doctorID);
-            if (doctor == null)  return new SlotList();
+            if (doctor == null) return new SlotList();
 
             return doctor.GetAvailableSlots(date);
         }

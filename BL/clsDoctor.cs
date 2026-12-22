@@ -1,7 +1,7 @@
 ﻿using DAL;
 using System.Data;
 using System.Text.RegularExpressions;
-using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
+using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlot>;
 using WaitingQueue = DataStructures.Queues.LinkedQueue<BL.clsWaitingList>;
 namespace BL
 {
@@ -245,17 +245,17 @@ namespace BL
         #endregion
 
         #region slots 
-        public SlotList GenerateSlots(DateTime date)
+        public SlotList GenerateSlots(DateTime date) // 5 slots each 30 minuts 
         {
             var slotsList = new SlotList();
             if (sessionTime <= 0 || endTime <= startTime) return slotsList; // Return an empty list if session time is invalid
           
             TimeSpan session = TimeSpan.FromMinutes(sessionTime);
-            for (TimeSpan t = startTime; t + session <= endTime; t += session)
+            for (TimeSpan t = startTime; t + session <= endTime; t += session) 
             {
                 if (date.Date + t < DateTime.Now) continue; // Skip past slots
                 
-                slotsList.InsertAtEnd(new clsSlots { Date = date.Date, StartTime = t, EndTime = t + session });
+                slotsList.InsertAtEnd(new clsSlot { Date = date.Date, StartTime = t, EndTime = t + session });
             }
 
             return slotsList;
@@ -272,13 +272,11 @@ namespace BL
             var allSlots = GenerateSlots(date);
 
 
-            foreach (var slot in allSlots)
+            foreach (var slot in allSlots) // hashset contain??? o(n) o(1)
             {
-                if (IsDoctorBusy(DoctorID, date, slot.StartTime)) continue;
+                if (IsDoctorBusy(DoctorID, date, slot.StartTime)) continue; // o(n+1)
 
                 availableSlots.InsertAtEnd(slot);
-
-
 
             }
 

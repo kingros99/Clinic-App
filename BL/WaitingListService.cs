@@ -1,5 +1,6 @@
 using DAL;
 using System.Data;
+using System.Numerics;
 using WaitingEntries = DataStructures.LinkedList.LinkedList<BL.clsWaitingList>;
 
 namespace BL
@@ -29,12 +30,12 @@ namespace BL
         public void LoadOnStart()
         {
             var allDoctors = _doctors.GetAllDoctors();
-            for (int i = 0; i < allDoctors.Length; i++)
+            foreach (var doctor in allDoctors)
             {
-                var queue = allDoctors[i].WaitingList;
+                var queue = doctor.WaitingList;
                 while (!queue.IsEmpty) queue.Dequeue();
-            }
 
+            }
             DataTable dt = WaitingListData.GetAllWaitingList();
             foreach (DataRow row in dt.Rows)
             {
@@ -62,56 +63,6 @@ namespace BL
 
         #region AddToWaitingList
 
-        public clsValidationResult AddToWaitingList(int patientID, int doctorID)
-        {
-
-            var result = new clsValidationResult();
-            // check patient and doctor from memory (bst)'
-            clsPatient? patient = _patients.GetByIDFromBST(patientID);
-            if (patient is null)
-            {
-                result.AddError("patient not found");
-                return result;
-            }
-            clsDoctor? doctor = _doctors.GetDoctorByID(doctorID);
-            if (doctor is null)
-            {
-                result.AddError("doctor not found");
-                return result;
-            }
-
-            // prevent adding the same patient twice to the same doctor's waiting list
-            if (IsPatientInWaitingList(doctor, patientID))
-            {
-                result.AddError("Patient is already in this doctor's waiting list.");
-                return result;
-            }
-
-            // if day end and no more slots you can not join waitlist
-            if (doctor.GenerateSlots(DateTime.Today).Length == 0)
-            {
-                result.AddError("There are no more appointments today.");
-                return result;
-            }
-
-            // just an extra condition that he can not join waitlist if any slots avalible ****
-            if (doctor.GetAvailableSlots(DateTime.Today).Length > 0)
-            {
-                result.AddError("There are free appointments today. Book one directly.");
-                return result;
-            }
-
-            var entry = new clsWaitingList(patientID, doctorID, DateTime.Now);
-
-            result = entry.Save();
-            if (!result.IsValid) return result;
-
-            doctor.WaitingList.Enqueue(entry);
-            return result;
-
-
-        }
-
         private bool IsPatientInWaitingList(clsDoctor doctor, int patientID)
         {
             bool found = false;
@@ -126,6 +77,61 @@ namespace BL
 
             return found;
         }
+        public clsValidationResult ValidateWatingListAdd(int patientID,int doctorID)
+        {
+            var result = new clsValidationResult();
+            clsPatient? patient = _patients.GetByIDFromBST(patientID);
+            if (patient is null)
+            {
+                result.AddError("patient not found");
+                return result;
+            }
+            clsDoctor? doctor = _doctors.GetDoctorByID(doctorID);
+            if (doctor is null)
+            {
+                result.AddError("doctor not found");
+                return result;
+            }
+            // prevent adding the same patient twice to the same doctor's waiting list
+            if (IsPatientInWaitingList(doctor, patientID))
+            {
+                result.AddError("Patient is already in this doctor's waiting list.");
+            }
+
+            // if day end and no more slots you can not join waitlist
+            if (doctor.GenerateSlots(DateTime.Today).Length == 0)
+            {
+                result.AddError("There are no more appointments today.");
+            }
+
+            // just an extra condition that he can not join waitlist if any slots avalible ****
+            if (doctor.GetAvailableSlots(DateTime.Today).Length > 0)
+            {
+                result.AddError("There are free appointments today. Book one directly.");
+            }
+            return result;
+        }
+
+        public clsValidationResult AddToWaitingList(int patientID, int doctorID)
+        {
+            var result = ValidateWatingListAdd(patientID, doctorID);
+
+            if (!result.IsValid) return result;
+
+            clsDoctor? doctor = _doctors.GetDoctorByID(doctorID);
+        
+            var entry = new clsWaitingList(patientID, doctorID, DateTime.Now);
+
+            result = entry.Save();
+            if (!result.IsValid) return result;
+
+            doctor!.WaitingList.Enqueue(entry);
+            return result;
+
+
+        }
+
+      
 
         #endregion
 
@@ -152,7 +158,7 @@ namespace BL
         }
         #endregion
 
-        #region afferfreedslot 
+        #region Offerfreedslot 
 
         // once someone cancel or make a reschadule this fun will be called 
 

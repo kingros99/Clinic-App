@@ -6,7 +6,7 @@
         New 
     }
 
-    public enum enAppointmentStatus : byte
+    public enum enAppointmentStatus : byte // tiny int 
     {
         Pending = 0,
         Confirmed = 1,

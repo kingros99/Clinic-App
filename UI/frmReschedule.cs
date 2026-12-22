@@ -1,6 +1,6 @@
 using BL;
 using System.Data;
-using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlots>;
+using SlotList = DataStructures.LinkedList.LinkedList<BL.clsSlot>;
 
 namespace UI
 {
@@ -67,7 +67,7 @@ namespace UI
                 return;
             }
 
-            clsSlots slot = _slots[lstSlots.SelectedIndex];
+            clsSlot slot = _slots[lstSlots.SelectedIndex];
 
             // keep a copy of the old time before changing it
             var oldSlot = new clsAppointment(_appointment.PatientID, _appointment.DoctorID, _appointment.AppointmentDate,

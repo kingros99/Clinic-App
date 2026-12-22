@@ -23,7 +23,7 @@ namespace BL
         private static BinarySearchTree<clsPatient, int> CreateTree()
         {
             return new BinarySearchTree<clsPatient, int>(
-                (p1, p2) => p1.PatientID.CompareTo(p2.PatientID),  // add
+                (p1, p2) => p1.PatientID.CompareTo(p2.PatientID),  // add 
                 (p, id) => p.PatientID.CompareTo(id));             // for search
         }
 
@@ -130,8 +130,7 @@ namespace BL
                 int id = Convert.ToInt32(row["PatientID"]);
                 clsPatient? patient = GetByIDFromBST(id);
 
-                if (patient != null)
-                    found.InsertAtEnd(patient);
+                if (patient != null) found.InsertAtEnd(patient);
             }
 
             return found;
@@ -140,12 +139,10 @@ namespace BL
         // search using social id
         public clsPatient? GetBySocialID(string socialID)
         {
-            if (string.IsNullOrWhiteSpace(socialID))
-                return null;
+            if (string.IsNullOrWhiteSpace(socialID))  return null;
 
             clsPatient? found = clsPatient.GetPatientBySocialID(socialID.Trim());
-            if (found == null)
-                return null;
+            if (found == null) return null;
 
             return GetByIDFromBST(found.PatientID);
         }
